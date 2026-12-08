@@ -1,0 +1,1183 @@
+html
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Школа — Расписание 6Б</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            overscroll-behavior-y: none;
+            min-height: 100dvh;
+        }
+
+        /* Скрываем полосы прокрутки */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Карточка урока */
+        .lesson-card {
+            background-color: #0d0d0f;
+            border: 1px solid #1e1e24;
+            transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.18s ease, border-color 0.18s ease;
+        }
+        .lesson-card:active {
+            transform: scale(0.985);
+            background-color: #141418;
+        }
+
+        /* Контейнер свайпа с динамическим блюром */
+        #swipe-area {
+            will-change: transform, filter, opacity;
+            touch-action: pan-y;
+        }
+
+        /* Стеклянный эффект для виджетов */
+        .widget-glass {
+            background: rgba(18, 18, 24, 0.62) !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        }
+
+        /* Ползунок настроек */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e1e24;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+        }
+    </style>
+</head>
+<body class="bg-black text-white antialiased selection:bg-indigo-500/30">
+
+    <!-- Основной контейнер мобильного приложения -->
+    <div class="mx-auto max-w-md min-h-[100dvh] flex flex-col relative bg-black">
+
+        <!-- Верхняя шапка -->
+        <header class="sticky top-0 z-30 bg-black/90 backdrop-blur-xl px-4 pt-4 pb-3 border-b border-[#1e1e24]">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-2xl font-extrabold tracking-tight text-white">Школа</h1>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">6Б</span>
+                    </div>
+                    <p id="header-date" class="text-xs text-zinc-400 mt-0.5 truncate">Загрузка...</p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Живой таймер -->
+                    <div id="live-timer" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-[#0d0d0f] border border-[#1e1e24] text-zinc-300 whitespace-nowrap">
+                        --:--
+                    </div>
+                    <!-- Кнопка настроек -->
+                    <button id="btn-settings" type="button" aria-label="Настройки"
+                        class="w-9 h-9 rounded-xl bg-[#0d0d0f] border border-[#1e1e24] flex items-center justify-center text-zinc-300 active:scale-95 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Панель дней недели (видна во вкладке Расписание) -->
+            <div id="day-pills-wrap" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <!-- Генерируется через JS -->
+            </div>
+        </header>
+
+        <!-- Контент вкладки: РАСПИСАНИЕ -->
+        <main id="tab-schedule" class="flex-1 flex flex-col px-4 pt-4 pb-28 overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 id="selected-day-title" class="text-lg font-bold text-white">Понедельник</h2>
+                    <p id="selected-day-count" class="text-xs text-zinc-500">0 уроков</p>
+                </div>
+                <button id="btn-add-lesson" type="button"
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-semibold transition shadow-lg shadow-indigo-600/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>Добавить</span>
+                </button>
+            </div>
+
+            <!-- Область свайпа -->
+            <div id="swipe-area" class="flex-1 space-y-2.5 select-none">
+                <!-- Список уроков рендерится через JS -->
+            </div>
+
+            <p class="text-center text-[11px] text-zinc-600 mt-5">
+                Свайп влево/вправо меняет день · Нажми на урок для правки
+            </p>
+        </main>
+
+        <!-- Контент вкладки: ВИДЖЕТ -->
+        <section id="tab-widget" class="hidden flex-1 px-4 pt-4 pb-28 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Виджет на экран</h2>
+                    <p class="text-xs text-zinc-400">Живой предпросмотр AMOLED-виджетов</p>
+                </div>
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                    <span class="text-xs text-zinc-300 font-medium">Стекло</span>
+                    <input id="toggle-widget-glass" type="checkbox" class="sr-only peer" checked>
+                    <div class="w-10 h-6 bg-[#1e1e24] rounded-full peer peer-checked:bg-indigo-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+                </label>
+            </div>
+
+            <!-- Макет тёмного экрана смартфона -->
+            <div class="rounded-[2rem] border border-[#1e1e24] p-4 relative overflow-hidden"
+                 style="background: radial-gradient(circle at 18% 15%, rgba(99,102,241,0.22), transparent 45%), radial-gradient(circle at 85% 80%, rgba(16,185,129,0.14), transparent 45%), #050507;">
+
+                <!-- Статус-бар макета -->
+                <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-300 px-1 mb-4">
+                    <span id="mock-clock">08:45</span>
+                    <div class="flex items-center gap-1.5 text-zinc-400">
+                        <span>5G</span>
+                        <span class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-white">88%</span>
+                    </div>
+                </div>
+
+                <!-- Виджет 4x1 -->
+                <div class="mb-2 flex items-center justify-between px-1">
+                    <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Виджет 4×1 · Сейчас / Далее</span>
+                </div>
+                <div id="widget-4x1" class="rounded-2xl p-3.5 bg-[#0d0d0f] border border-[#1e1e24] transition-all mb-4">
+                    <!-- Рендерится через JS -->
+                </div>
+
+                <!-- Виджет 4x2 -->
+                <div class="mb-2 flex items-center justify-between px-1">
+                    <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Виджет 4×2 · Ближайшие уроки</span>
+                </div>
+                <div id="widget-4x2" class="rounded-2xl p-4 bg-[#0d0d0f] border border-[#1e1e24] transition-all mb-5">
+                    <!-- Рендерится через JS -->
+                </div>
+
+                <!-- Иконки приложений внизу макета -->
+                <div class="grid grid-cols-4 gap-3 px-2 pt-2 border-t border-white/[0.06]">
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/25 flex items-center justify-center text-emerald-300 text-lg">📞</div>
+                        <span class="text-[10px] text-zinc-400">Телефон</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/25 flex items-center justify-center text-sky-300 text-lg">💬</div>
+                        <span class="text-[10px] text-zinc-400">Чат</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-500/25 border border-indigo-400/40 flex items-center justify-center text-indigo-200 text-lg">📚</div>
+                        <span class="text-[10px] text-white font-medium">Школа</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/25 flex items-center justify-center text-amber-300 text-lg">🎵</div>
+                        <span class="text-[10px] text-zinc-400">Музыка</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Нижняя панель навигации -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-black/90 backdrop-blur-xl border-t border-[#1e1e24] px-4 py-2.5">
+            <div class="grid grid-cols-2 gap-2">
+                <button id="nav-schedule" type="button"
+                    class="flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 font-semibold text-sm transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <span>Расписание</span>
+                </button>
+                <button id="nav-widget" type="button"
+                    class="flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-transparent text-zinc-400 border border-transparent font-semibold text-sm transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+                    </svg>
+                    <span>Виджет</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Модальное окно: Добавить / Редактировать урок -->
+    <div id="modal-lesson" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md bg-[#0d0d0f] border border-[#1e1e24] rounded-3xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modal-lesson-title" class="text-lg font-bold text-white">Новый урок</h3>
+                <button id="btn-close-lesson" type="button" class="w-8 h-8 rounded-xl bg-white/[0.06] text-zinc-400 flex items-center justify-center">✕</button>
+            </div>
+
+            <form id="form-lesson" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">Предмет</label>
+                    <input id="input-subject" type="text" required placeholder="Например: Математика"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-[#1e1e24] text-white text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">Начало</label>
+                        <input id="input-start" type="time" required
+                            class="w-full px-3 py-2.5 rounded-xl bg-black border border-[#1e1e24] text-white text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">Конец</label>
+                        <input id="input-end" type="time" required
+                            class="w-full px-3 py-2.5 rounded-xl bg-black border border-[#1e1e24] text-white text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">Кабинет</label>
+                        <input id="input-room" type="text" placeholder="каб. 23"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-[#1e1e24] text-white text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">Заметка</label>
+                        <input id="input-note" type="text" placeholder="Д/З или форма"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-[#1e1e24] text-white text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1.5">Цвет акцента</label>
+                    <div id="color-picker" class="flex items-center gap-2 flex-wrap">
+                        <!-- Рендерится через JS -->
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button id="btn-delete-lesson" type="button"
+                        class="hidden px-4 py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 text-sm font-semibold active:scale-95 transition">
+                        Удалить
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold active:scale-95 transition">
+                        Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Настройки -->
+    <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-md bg-[#0d0d0f] border border-[#1e1e24] rounded-3xl p-5 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Настройки</h3>
+                <button id="btn-close-settings" type="button" class="w-8 h-8 rounded-xl bg-white/[0.06] text-zinc-400 flex items-center justify-center">✕</button>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-zinc-200">Сила блюра при свайпе</span>
+                    <span id="blur-value-label" class="text-xs font-bold px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300">8 px</span>
+                </div>
+                <input id="input-blur-range" type="range" min="0" max="16" step="1" value="8" class="w-full">
+                <div class="flex justify-between text-[10px] text-zinc-500 mt-1">
+                    <span>0 px (выкл)</span>
+                    <span>8 px</span>
+                    <span>16 px (макс)</span>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-[#1e1e24]">
+                <p class="text-xs text-zinc-400 mb-2.5">Сбросить расписание к стандартному для 6Б (1-я группа):</p>
+                <button id="btn-reset-schedule" type="button"
+                    class="w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-sm font-semibold active:scale-95 transition">
+                    Сбросить расписание по умолчанию
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200 px-4 py-2 rounded-xl bg-zinc-900 border border-[#1e1e24] text-xs font-medium text-white shadow-xl">
+        Сохранено
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ================================================================
+               КОНСТАНТЫ И НАЧАЛЬНОЕ РАСПИСАНИЕ 6Б (1-Я ГРУППА)
+               ================================================================ */
+            const STORAGE_KEY = 'school_schedule_6b_v3';
+            const SETTINGS_KEY = 'school_settings_6b_v3';
+
+            const DAYS_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+            const DAYS_FULL = [
+                'Понедельник',
+                'Вторник',
+                'Среда',
+                'Четверг',
+                'Пятница',
+                'Суббота',
+                'Воскресенье'
+            ];
+
+            const ACCENT_COLORS = [
+                '#6366f1', '#3b82f6', '#06b6d4', '#10b981',
+                '#f59e0b', '#f97316', '#ec4899', '#a855f7', '#ef4444'
+            ];
+
+            const BELL_TIMES = [
+                { start: '08:45', end: '09:30' },
+                { start: '09:45', end: '10:30' },
+                { start: '10:45', end: '11:30' },
+                { start: '11:40', end: '12:25' },
+                { start: '12:45', end: '13:30' },
+                { start: '13:50', end: '14:35' },
+                { start: '14:45', end: '15:30' }
+            ];
+
+            function getDefaultSchedule() {
+                return {
+                    0: [ // Понедельник (7 уроков)
+                        { id: 'mon1', subject: 'Математика', start: '08:45', end: '09:30', room: 'каб. 23', note: '', color: '#6366f1' },
+                        { id: 'mon2', subject: 'Русский язык', start: '09:45', end: '10:30', room: 'каб. 31', note: '', color: '#ec4899' },
+                        { id: 'mon3', subject: 'Английский язык', start: '10:45', end: '11:30', room: 'каб. 11/12/13', note: '', color: '#a855f7' },
+                        { id: 'mon4', subject: 'Физкультура', start: '11:40', end: '12:25', room: 'Спортзал', note: '', color: '#10b981' },
+                        { id: 'mon5', subject: 'Информатика (IT)', start: '12:45', end: '13:30', room: 'каб. 37', note: '', color: '#06b6d4' },
+                        { id: 'mon6', subject: 'Английский язык', start: '13:50', end: '14:35', room: 'каб. 11/12/13', note: '', color: '#a855f7' },
+                        { id: 'mon7', subject: 'Литература', start: '14:45', end: '15:30', room: 'каб. 32', note: '', color: '#f97316' }
+                    ],
+                    1: [ // Вторник (7 уроков)
+                        { id: 'tue1', subject: 'История', start: '08:45', end: '09:30', room: 'каб. 32', note: '', color: '#f59e0b' },
+                        { id: 'tue2', subject: 'Английский язык', start: '09:45', end: '10:30', room: 'каб. 11/12/13', note: '', color: '#a855f7' },
+                        { id: 'tue3', subject: 'Математика', start: '10:45', end: '11:30', room: 'каб. 23', note: '', color: '#6366f1' },
+                        { id: 'tue4', subject: 'Русский язык', start: '11:40', end: '12:25', room: 'каб. 31', note: '', color: '#ec4899' },
+                        { id: 'tue5', subject: 'ОПВ', start: '12:45', end: '13:30', room: 'каб. 15', note: '', color: '#3b82f6' },
+                        { id: 'tue6', subject: 'Технология', start: '13:50', end: '14:35', room: '', note: '', color: '#f59e0b' },
+                        { id: 'tue7', subject: 'Технология', start: '14:45', end: '15:30', room: '', note: '', color: '#f59e0b' }
+                    ],
+                    2: [ // Среда (7 уроков)
+                        { id: 'wed1', subject: 'Молебен', start: '08:45', end: '09:30', room: '', note: '', color: '#f59e0b' },
+                        { id: 'wed2', subject: 'ОБЗР', start: '09:45', end: '10:30', room: 'каб. 34', note: '', color: '#ef4444' },
+                        { id: 'wed3', subject: 'Математика', start: '10:45', end: '11:30', room: 'каб. 23', note: '', color: '#6366f1' },
+                        { id: 'wed4', subject: 'География', start: '11:40', end: '12:25', room: 'каб. 14', note: '', color: '#3b82f6' },
+                        { id: 'wed5', subject: 'Музыка', start: '12:45', end: '13:30', room: 'каб. 11', note: '', color: '#ec4899' },
+                        { id: 'wed6', subject: 'Литература', start: '13:50', end: '14:35', room: 'каб. 32', note: '', color: '#f97316' },
+                        { id: 'wed7', subject: 'Разговоры о важном', start: '14:45', end: '15:30', room: '', note: '', color: '#06b6d4' }
+                    ],
+                    3: [ // Четверг (6 уроков)
+                        { id: 'thu1', subject: 'Английский язык', start: '08:45', end: '09:30', room: 'каб. 11/12/13', note: '', color: '#a855f7' },
+                        { id: 'thu2', subject: 'Русский язык', start: '09:45', end: '10:30', room: 'каб. 31', note: '', color: '#ec4899' },
+                        { id: 'thu3', subject: 'Математика', start: '10:45', end: '11:30', room: 'каб. 23', note: '', color: '#6366f1' },
+                        { id: 'thu4', subject: 'Биология', start: '11:40', end: '12:25', room: 'каб. 24', note: '', color: '#10b981' },
+                        { id: 'thu5', subject: 'Русский язык', start: '12:45', end: '13:30', room: 'каб. 31', note: '', color: '#ec4899' },
+                        { id: 'thu6', subject: 'История', start: '13:50', end: '14:35', room: 'каб. 32', note: '', color: '#f59e0b' }
+                    ],
+                    4: [ // Пятница (6 уроков)
+                        { id: 'fri1', subject: 'Русский язык', start: '08:45', end: '09:30', room: 'каб. 31', note: '', color: '#ec4899' },
+                        { id: 'fri2', subject: 'История', start: '09:45', end: '10:30', room: 'каб. 34', note: '', color: '#f59e0b' },
+                        { id: 'fri3', subject: 'Литература', start: '10:45', end: '11:30', room: 'каб. 32', note: '', color: '#f97316' },
+                        { id: 'fri4', subject: 'Математика', start: '11:40', end: '12:25', room: 'каб. 23', note: '', color: '#6366f1' },
+                        { id: 'fri5', subject: 'Русский язык', start: '12:45', end: '13:30', room: 'каб. 31', note: '', color: '#ec4899' },
+                        { id: 'fri6', subject: 'ИЗО (Art)', start: '13:50', end: '14:35', room: '', note: '', color: '#06b6d4' }
+                    ],
+                    5: [], // Суббота
+                    6: []  // Воскресенье
+                };
+            }
+
+            /* ================================================================
+               СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+               ================================================================ */
+            let schedule = loadSchedule();
+            let settings = loadSettings();
+            let todayIndex = getTodayIndex();
+            let selectedDay = todayIndex;
+            let activeTab = 'schedule';
+            let editingLessonId = null;
+            let selectedColor = ACCENT_COLORS[0];
+            let resetConfirmStep = false;
+            let toastTimer = null;
+
+            /* ================================================================
+               ХРАНИЛИЩЕ И УТИЛИТЫ
+               ================================================================ */
+            function loadSchedule() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            for (let i = 0; i < 7; i++) {
+                                if (!Array.isArray(parsed[i])) parsed[i] = [];
+                            }
+                            return parsed;
+                        }
+                    }
+                } catch (e) {
+                    console.error('Ошибка чтения расписания:', e);
+                }
+                return getDefaultSchedule();
+            }
+
+            function saveSchedule() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(schedule));
+                } catch (e) {
+                    console.error('Ошибка сохранения расписания:', e);
+                }
+            }
+
+            function loadSettings() {
+                try {
+                    const raw = localStorage.getItem(SETTINGS_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        return {
+                            blurPx: typeof parsed.blurPx === 'number' ? parsed.blurPx : 8,
+                            widgetGlass: typeof parsed.widgetGlass === 'boolean' ? parsed.widgetGlass : true
+                        };
+                    }
+                } catch (e) {
+                    console.error('Ошибка чтения настроек:', e);
+                }
+                return { blurPx: 8, widgetGlass: true };
+            }
+
+            function saveSettings() {
+                try {
+                    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+                } catch (e) {
+                    console.error('Ошибка сохранения настроек:', e);
+                }
+            }
+
+            // Преобразует JS getDay() (0=Вс..6=Сб) в 0=Пн..6=Вс
+            function getTodayIndex() {
+                const d = new Date().getDay();
+                return d === 0 ? 6 : d - 1;
+            }
+
+            function timeToMinutes(t) {
+                if (!t || !t.includes(':')) return 0;
+                const parts = t.split(':');
+                return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+            }
+
+            function getCurrentMinutes() {
+                const now = new Date();
+                return now.getHours() * 60 + now.getMinutes();
+            }
+
+            function formatMinutesLeft(mins) {
+                if (mins >= 60) {
+                    const h = Math.floor(mins / 60);
+                    const m = mins % 60;
+                    return m > 0 ? `${h} ч ${m} мин` : `${h} ч`;
+                }
+                return `${mins} мин`;
+            }
+
+            function getLessonsWord(n) {
+                if (n === 0) return 'Выходной';
+                const mod10 = n % 10;
+                const mod100 = n % 100;
+                if (mod10 === 1 && mod100 !== 11) return `${n} урок`;
+                if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} урока`;
+                return `${n} уроков`;
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.remove('opacity-0');
+                el.classList.add('opacity-100');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    el.classList.remove('opacity-100');
+                    el.classList.add('opacity-0');
+                }, 1800);
+            }
+
+            /* ================================================================
+               СТАТУСЫ УРОКОВ И ЖИВОЙ ТАЙМЕР
+               ================================================================ */
+            function getSortedLessons(dayIdx) {
+                return (schedule[dayIdx] || [])
+                    .slice()
+                    .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+            }
+
+            function getLessonStatuses(lessons, dayIdx) {
+                const map = {};
+                if (dayIdx !== todayIndex || !lessons.length) return map;
+
+                const nowMin = getCurrentMinutes();
+                let foundNext = false;
+
+                for (const l of lessons) {
+                    const s = timeToMinutes(l.start);
+                    const e = timeToMinutes(l.end);
+                    if (nowMin >= s && nowMin < e) {
+                        map[l.id] = 'now';
+                    } else if (!foundNext && nowMin < s) {
+                        map[l.id] = 'next';
+                        foundNext = true;
+                    }
+                }
+                return map;
+            }
+
+            function getLiveTimerInfo() {
+                const lessons = getSortedLessons(todayIndex);
+                if (!lessons.length) {
+                    return { mode: 'idle', label: 'Выходной', short: 'Нет уроков' };
+                }
+
+                const nowMin = getCurrentMinutes();
+                for (let i = 0; i < lessons.length; i++) {
+                    const s = timeToMinutes(lessons[i].start);
+                    const e = timeToMinutes(lessons[i].end);
+
+                    if (nowMin >= s && nowMin < e) {
+                        const left = e - nowMin;
+                        return {
+                            mode: 'lesson',
+                            label: `Урок · ${formatMinutesLeft(left)}`,
+                            short: `До конца ${formatMinutesLeft(left)}`
+                        };
+                    }
+                    if (nowMin < s) {
+                        const left = s - nowMin;
+                        if (i === 0) {
+                            return {
+                                mode: 'before',
+                                label: `До уроков · ${formatMinutesLeft(left)}`,
+                                short: `Через ${formatMinutesLeft(left)}`
+                            };
+                        }
+                        return {
+                            mode: 'break',
+                            label: `Перемена · ${formatMinutesLeft(left)}`,
+                            short: `Перемена ${formatMinutesLeft(left)}`
+                        };
+                    }
+                }
+
+                return { mode: 'done', label: 'Уроки всё', short: 'Уроки закончились' };
+            }
+
+            /* ================================================================
+               РЕНДЕР ШАПКИ, ДНЕЙ И УРОКОВ
+               ================================================================ */
+            function updateHeaderAndTimer() {
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('ru-RU', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long'
+                });
+                document.getElementById('header-date').textContent =
+                    dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+
+                const mockClock = document.getElementById('mock-clock');
+                if (mockClock) {
+                    mockClock.textContent = now.toLocaleTimeString('ru-RU', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                }
+
+                const timerEl = document.getElementById('live-timer');
+                const info = getLiveTimerInfo();
+                timerEl.textContent = info.label;
+
+                if (info.mode === 'lesson') {
+                    timerEl.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 whitespace-nowrap';
+                } else if (info.mode === 'break' || info.mode === 'before') {
+                    timerEl.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 whitespace-nowrap';
+                } else {
+                    timerEl.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-[#0d0d0f] border border-[#1e1e24] text-zinc-400 whitespace-nowrap';
+                }
+            }
+
+            function renderDayPills() {
+                const wrap = document.getElementById('day-pills-wrap');
+                wrap.innerHTML = DAYS_SHORT.map((short, idx) => {
+                    const isSelected = idx === selectedDay;
+                    const isToday = idx === todayIndex;
+                    const baseCls = isSelected
+                        ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-600/25'
+                        : 'bg-[#0d0d0f] text-zinc-400 border-[#1e1e24] hover:text-zinc-200';
+                    const dot = isToday
+                        ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-indigo-400'}"></span>`
+                        : '';
+                    return `
+                        <button type="button" data-day="${idx}"
+                            class="flex-1 min-w-[44px] py-2 px-2 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center gap-1 transition active:scale-95 ${baseCls}">
+                            <span>${short}</span>
+                            ${dot}
+                        </button>
+                    `;
+                }).join('');
+
+                wrap.querySelectorAll('button[data-day]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = parseInt(btn.getAttribute('data-day'), 10);
+                        if (target !== selectedDay) {
+                            switchDayWithBlur(target, target > selectedDay ? -1 : 1);
+                        }
+                    });
+                });
+            }
+
+            function renderLessons() {
+                const lessons = getSortedLessons(selectedDay);
+                const statuses = getLessonStatuses(lessons, selectedDay);
+
+                document.getElementById('selected-day-title').textContent = DAYS_FULL[selectedDay];
+                document.getElementById('selected-day-count').textContent = getLessonsWord(lessons.length);
+
+                const container = document.getElementById('swipe-area');
+
+                if (!lessons.length) {
+                    container.innerHTML = `
+                        <div class="rounded-3xl bg-[#0d0d0f] border border-[#1e1e24] p-8 text-center mt-2">
+                            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-2xl">
+                                🌙
+                            </div>
+                            <h3 class="text-base font-bold text-white mb-1">Выходной день</h3>
+                            <p class="text-xs text-zinc-400 mb-4">Уроков нет — можно отдохнуть или добавить кружок/занятие вручную.</p>
+                            <button id="btn-empty-add" type="button"
+                                class="px-4 py-2 rounded-xl bg-white/[0.06] border border-[#1e1e24] text-xs font-semibold text-zinc-200 active:scale-95 transition">
+                                + Добавить занятие
+                            </button>
+                        </div>
+                    `;
+                    const emptyBtn = document.getElementById('btn-empty-add');
+                    if (emptyBtn) emptyBtn.addEventListener('click', () => openLessonModal(null));
+                    return;
+                }
+
+                container.innerHTML = lessons.map((lesson, idx) => {
+                    const status = statuses[lesson.id];
+                    const isNow = status === 'now';
+                    const isNext = status === 'next';
+
+                    const ringCls = isNow
+                        ? 'border-emerald-500/50 bg-[#0f1613]'
+                        : isNext
+                            ? 'border-indigo-500/45 bg-[#101018]'
+                            : '';
+
+                    const badgeHtml = isNow
+                        ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">СЕЙЧАС</span>'
+                        : isNext
+                            ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">ДАЛЕЕ</span>'
+                            : '';
+
+                    const roomHtml = lesson.room
+                        ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-white/[0.06] text-zinc-300 border border-white/[0.06]">${escapeHtml(lesson.room)}</span>`
+                        : '';
+
+                    const noteHtml = lesson.note
+                        ? `<p class="text-xs text-zinc-400 mt-1.5 truncate">📝 ${escapeHtml(lesson.note)}</p>`
+                        : '';
+
+                    return `
+                        <div data-lesson-id="${lesson.id}"
+                            class="lesson-card rounded-2xl p-3.5 relative overflow-hidden cursor-pointer ${ringCls}">
+                            <div class="absolute left-0 top-0 bottom-0 w-1.5 rounded-l-2xl" style="background-color: ${lesson.color || '#6366f1'};"></div>
+                            <div class="pl-2.5 flex items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-xs font-bold text-zinc-500">${idx + 1}.</span>
+                                        <h3 class="text-[15px] font-bold text-white truncate">${escapeHtml(lesson.subject)}</h3>
+                                        ${badgeHtml}
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                                        <span class="text-xs font-medium text-zinc-400 tabular-nums">${escapeHtml(lesson.start)} – ${escapeHtml(lesson.end)}</span>
+                                        ${roomHtml}
+                                    </div>
+                                    ${noteHtml}
+                                </div>
+                                <div class="text-zinc-600 pt-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('[data-lesson-id]').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const id = card.getAttribute('data-lesson-id');
+                        openLessonModal(id);
+                    });
+                });
+            }
+
+            /* ================================================================
+               РЕНДЕР ВИДЖЕТОВ
+               ================================================================ */
+            function renderWidgets() {
+                const lessons = getSortedLessons(todayIndex);
+                const statuses = getLessonStatuses(lessons, todayIndex);
+                const timerInfo = getLiveTimerInfo();
+
+                const w4x1 = document.getElementById('widget-4x1');
+                const w4x2 = document.getElementById('widget-4x2');
+
+                if (settings.widgetGlass) {
+                    w4x1.classList.add('widget-glass');
+                    w4x2.classList.add('widget-glass');
+                } else {
+                    w4x1.classList.remove('widget-glass');
+                    w4x2.classList.remove('widget-glass');
+                }
+
+                // Виджет 4x1
+                const currentLesson = lessons.find(l => statuses[l.id] === 'now');
+                const nextLesson = lessons.find(l => statuses[l.id] === 'next');
+                const focusLesson = currentLesson || nextLesson;
+
+                if (focusLesson) {
+                    const isNow = Boolean(currentLesson);
+                    w4x1.innerHTML = `
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-1.5 h-10 rounded-full shrink-0" style="background-color: ${focusLesson.color || '#6366f1'};"></div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[10px] font-bold uppercase tracking-wide ${isNow ? 'text-emerald-400' : 'text-indigo-400'}">
+                                            ${isNow ? 'Идёт сейчас' : 'Следующий'}
+                                        </span>
+                                        <span class="text-[10px] text-zinc-500">· ${timerInfo.short}</span>
+                                    </div>
+                                    <p class="text-sm font-bold text-white truncate">${escapeHtml(focusLesson.subject)}</p>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="text-xs font-bold text-zinc-200 tabular-nums">${escapeHtml(focusLesson.start)}</p>
+                                <p class="text-[11px] text-zinc-400">${escapeHtml(focusLesson.room || '6Б')}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    w4x1.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-wide text-zinc-500">Школа · 6Б</p>
+                                <p class="text-sm font-bold text-white mt-0.5">${lessons.length ? 'Уроки на сегодня закончились' : 'Сегодня выходной'}</p>
+                            </div>
+                            <span class="text-xl">✨</span>
+                        </div>
+                    `;
+                }
+
+                // Виджет 4x2
+                const nowMin = getCurrentMinutes();
+                const upcoming = lessons.filter(l => timeToMinutes(l.end) > nowMin).slice(0, 4);
+                const listToShow = upcoming.length ? upcoming : lessons.slice(0, 4);
+
+                w4x2.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-white">${DAYS_FULL[todayIndex]}</span>
+                            <span class="text-[11px] text-zinc-400">· ${getLessonsWord(lessons.length)}</span>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/25">6Б</span>
+                    </div>
+                    ${listToShow.length === 0
+                        ? '<p class="text-xs text-zinc-400 py-3 text-center">На сегодня уроков нет</p>'
+                        : `<div class="space-y-2">
+                            ${listToShow.map(l => {
+                                const isNow = statuses[l.id] === 'now';
+                                return `
+                                    <div class="flex items-center justify-between gap-2 text-xs">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${l.color || '#6366f1'};"></span>
+                                            <span class="font-medium truncate ${isNow ? 'text-emerald-300 font-bold' : 'text-zinc-200'}">${escapeHtml(l.subject)}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 shrink-0 text-[11px] text-zinc-400 tabular-nums">
+                                            ${l.room ? `<span>${escapeHtml(l.room)}</span>` : ''}
+                                            <span class="text-zinc-300 font-semibold">${escapeHtml(l.start)}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>`
+                    }
+                `;
+            }
+
+            /* ================================================================
+               СВАЙП С ДИНАМИЧЕСКИМ БЛЮРОМ (TOUCH + MOUSE + КЛАВИАТУРА)
+               ================================================================ */
+            const swipeArea = document.getElementById('swipe-area');
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+            let currentDx = 0;
+            let swipeLocked = false;
+
+            function switchDayWithBlur(newDayIdx, dir) {
+                const blurPx = settings.blurPx;
+                swipeArea.style.transition = 'transform 0.14s ease-out, filter 0.14s ease-out, opacity 0.14s ease-out';
+                swipeArea.style.transform = `translateX(${dir * 26}px)`;
+                swipeArea.style.filter = `blur(${blurPx}px)`;
+                swipeArea.style.opacity = '0.45';
+
+                setTimeout(() => {
+                    selectedDay = (newDayIdx + 7) % 7;
+                    renderDayPills();
+                    renderLessons();
+
+                    swipeArea.style.transition = 'none';
+                    swipeArea.style.transform = `translateX(${-dir * 26}px)`;
+                    swipeArea.style.filter = `blur(${blurPx}px)`;
+                    swipeArea.style.opacity = '0.45';
+
+                    requestAnimationFrame(() => {
+                        swipeArea.style.transition = 'transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.22s ease-out, opacity 0.22s ease-out';
+                        swipeArea.style.transform = 'translateX(0px)';
+                        swipeArea.style.filter = 'blur(0px)';
+                        swipeArea.style.opacity = '1';
+                    });
+                }, 130);
+            }
+
+            function onDragStart(x, y) {
+                isDragging = true;
+                swipeLocked = false;
+                startX = x;
+                startY = y;
+                currentDx = 0;
+                swipeArea.style.transition = 'none';
+            }
+
+            function onDragMove(x, y) {
+                if (!isDragging) return;
+                const dx = x - startX;
+                const dy = y - startY;
+
+                if (!swipeLocked && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10) {
+                    isDragging = false;
+                    resetSwipeVisual();
+                    return;
+                }
+                if (Math.abs(dx) > 10) swipeLocked = true;
+                if (!swipeLocked) return;
+
+                currentDx = dx;
+                const progress = Math.min(Math.abs(dx) / 140, 1);
+                const blurAmount = (progress * settings.blurPx).toFixed(1);
+                swipeArea.style.transform = `translateX(${dx * 0.35}px)`;
+                swipeArea.style.filter = `blur(${blurAmount}px)`;
+                swipeArea.style.opacity = String(1 - progress * 0.35);
+            }
+
+            function resetSwipeVisual() {
+                swipeArea.style.transition = 'transform 0.2s ease-out, filter 0.2s ease-out, opacity 0.2s ease-out';
+                swipeArea.style.transform = 'translateX(0px)';
+                swipeArea.style.filter = 'blur(0px)';
+                swipeArea.style.opacity = '1';
+            }
+
+            function onDragEnd() {
+                if (!isDragging) return;
+                isDragging = false;
+                if (Math.abs(currentDx) > 55) {
+                    if (currentDx < 0) {
+                        switchDayWithBlur(selectedDay + 1, -1);
+                    } else {
+                        switchDayWithBlur(selectedDay - 1, 1);
+                    }
+                } else {
+                    resetSwipeVisual();
+                }
+                currentDx = 0;
+            }
+
+            swipeArea.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) {
+                    onDragStart(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            swipeArea.addEventListener('touchmove', e => {
+                if (e.touches.length === 1) {
+                    onDragMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            swipeArea.addEventListener('touchend', onDragEnd);
+            swipeArea.addEventListener('touchcancel', onDragEnd);
+
+            swipeArea.addEventListener('mousedown', e => onDragStart(e.clientX, e.clientY));
+            window.addEventListener('mousemove', e => onDragMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onDragEnd);
+
+            document.addEventListener('keydown', e => {
+                if (activeTab !== 'schedule') return;
+                const modalOpen = !document.getElementById('modal-lesson').classList.contains('hidden') ||
+                                  !document.getElementById('modal-settings').classList.contains('hidden');
+                if (modalOpen) return;
+
+                if (e.key === 'ArrowRight') switchDayWithBlur(selectedDay + 1, -1);
+                if (e.key === 'ArrowLeft') switchDayWithBlur(selectedDay - 1, 1);
+            });
+
+            /* ================================================================
+               МОДАЛКА ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ УРОКА
+               ================================================================ */
+            function renderColorPicker() {
+                const picker = document.getElementById('color-picker');
+                picker.innerHTML = ACCENT_COLORS.map(c => {
+                    const active = c === selectedColor ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0d0d0f] scale-110' : '';
+                    return `<button type="button" data-color="${c}" class="w-7 h-7 rounded-full transition ${active}" style="background-color: ${c};"></button>`;
+                }).join('');
+
+                picker.querySelectorAll('button[data-color]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        selectedColor = btn.getAttribute('data-color');
+                        renderColorPicker();
+                    });
+                });
+            }
+
+            function openLessonModal(lessonId) {
+                editingLessonId = lessonId;
+                const modal = document.getElementById('modal-lesson');
+                const title = document.getElementById('modal-lesson-title');
+                const btnDel = document.getElementById('btn-delete-lesson');
+
+                const dayLessons = schedule[selectedDay] || [];
+                const existing = lessonId ? dayLessons.find(l => l.id === lessonId) : null;
+
+                if (existing) {
+                    title.textContent = 'Редактировать урок';
+                    document.getElementById('input-subject').value = existing.subject;
+                    document.getElementById('input-start').value = existing.start;
+                    document.getElementById('input-end').value = existing.end;
+                    document.getElementById('input-room').value = existing.room || '';
+                    document.getElementById('input-note').value = existing.note || '';
+                    selectedColor = existing.color || ACCENT_COLORS[0];
+                    btnDel.classList.remove('hidden');
+                } else {
+                    title.textContent = 'Новый урок';
+                    const slot = BELL_TIMES[dayLessons.length] || BELL_TIMES[BELL_TIMES.length - 1];
+                    document.getElementById('input-subject').value = '';
+                    document.getElementById('input-start').value = slot.start;
+                    document.getElementById('input-end').value = slot.end;
+                    document.getElementById('input-room').value = '';
+                    document.getElementById('input-note').value = '';
+                    selectedColor = ACCENT_COLORS[dayLessons.length % ACCENT_COLORS.length];
+                    btnDel.classList.add('hidden');
+                }
+
+                renderColorPicker();
+                modal.classList.remove('hidden');
+            }
+
+            function closeLessonModal() {
+                document.getElementById('modal-lesson').classList.add('hidden');
+                editingLessonId = null;
+            }
+
+            document.getElementById('btn-add-lesson').addEventListener('click', () => openLessonModal(null));
+            document.getElementById('btn-close-lesson').addEventListener('click', closeLessonModal);
+            document.getElementById('modal-lesson').addEventListener('click', e => {
+                if (e.target.id === 'modal-lesson') closeLessonModal();
+            });
+
+            document.getElementById('form-lesson').addEventListener('submit', e => {
+                e.preventDefault();
+                const subject = document.getElementById('input-subject').value.trim();
+                const start = document.getElementById('input-start').value;
+                const end = document.getElementById('input-end').value;
+                const room = document.getElementById('input-room').value.trim();
+                const note = document.getElementById('input-note').value.trim();
+
+                if (!subject || !start || !end) return;
+
+                if (!schedule[selectedDay]) schedule[selectedDay] = [];
+
+                if (editingLessonId) {
+                    const idx = schedule[selectedDay].findIndex(l => l.id === editingLessonId);
+                    if (idx !== -1) {
+                        schedule[selectedDay][idx] = {
+                            ...schedule[selectedDay][idx],
+                            subject, start, end, room, note, color: selectedColor
+                        };
+                    }
+                    showToast('Урок обновлён');
+                } else {
+                    schedule[selectedDay].push({
+                        id: 'l_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        subject, start, end, room, note, color: selectedColor
+                    });
+                    showToast('Урок добавлен');
+                }
+
+                saveSchedule();
+                renderLessons();
+                updateHeaderAndTimer();
+                if (activeTab === 'widget') renderWidgets();
+                closeLessonModal();
+            });
+
+            document.getElementById('btn-delete-lesson').addEventListener('click', () => {
+                if (!editingLessonId) return;
+                schedule[selectedDay] = (schedule[selectedDay] || []).filter(l => l.id !== editingLessonId);
+                saveSchedule();
+                renderLessons();
+                updateHeaderAndTimer();
+                if (activeTab === 'widget') renderWidgets();
+                closeLessonModal();
+                showToast('Урок удалён');
+            });
+
+            /* ================================================================
+               НАВИГАЦИЯ И НАСТРОЙКИ
+               ================================================================ */
+            function switchTab(tab) {
+                activeTab = tab;
+                const tabSchedule = document.getElementById('tab-schedule');
+                const tabWidget = document.getElementById('tab-widget');
+                const dayPillsWrap = document.getElementById('day-pills-wrap');
+                const navSchedule = document.getElementById('nav-schedule');
+                const navWidget = document.getElementById('nav-widget');
+
+                if (tab === 'schedule') {
+                    tabSchedule.classList.remove('hidden');
+                    tabWidget.classList.add('hidden');
+                    dayPillsWrap.classList.remove('hidden');
+
+                    navSchedule.className = 'flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 font-semibold text-sm transition';
+                    navWidget.className = 'flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-transparent text-zinc-400 border border-transparent font-semibold text-sm transition';
+                } else {
+                    tabSchedule.classList.add('hidden');
+                    tabWidget.classList.remove('hidden');
+                    dayPillsWrap.classList.add('hidden');
+
+                    navWidget.className = 'flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 font-semibold text-sm transition';
+                    navSchedule.className = 'flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-transparent text-zinc-400 border border-transparent font-semibold text-sm transition';
+                    renderWidgets();
+                }
+            }
+
+            document.getElementById('nav-schedule').addEventListener('click', () => switchTab('schedule'));
+            document.getElementById('nav-widget').addEventListener('click', () => switchTab('widget'));
+
+            // Переключатель стекла на виджетах
+            const glassToggle = document.getElementById('toggle-widget-glass');
+            glassToggle.checked = settings.widgetGlass;
+            glassToggle.addEventListener('change', () => {
+                settings.widgetGlass = glassToggle.checked;
+                saveSettings();
+                renderWidgets();
+            });
+
+            // Модалка настроек
+            const modalSettings = document.getElementById('modal-settings');
+            const blurRange = document.getElementById('input-blur-range');
+            const blurLabel = document.getElementById('blur-value-label');
+            const btnReset = document.getElementById('btn-reset-schedule');
+
+            blurRange.value = settings.blurPx;
+            blurLabel.textContent = `${settings.blurPx} px`;
+
+            blurRange.addEventListener('input', () => {
+                settings.blurPx = parseInt(blurRange.value, 10);
+                blurLabel.textContent = `${settings.blurPx} px`;
+                saveSettings();
+            });
+
+            document.getElementById('btn-settings').addEventListener('click', () => {
+                resetConfirmStep = false;
+                btnReset.textContent = 'Сбросить расписание по умолчанию';
+                modalSettings.classList.remove('hidden');
+            });
+
+            document.getElementById('btn-close-settings').addEventListener('click', () => {
+                modalSettings.classList.add('hidden');
+            });
+
+            modalSettings.addEventListener('click', e => {
+                if (e.target.id === 'modal-settings') modalSettings.classList.add('hidden');
+            });
+
+            btnReset.addEventListener('click', () => {
+                if (!resetConfirmStep) {
+                    resetConfirmStep = true;
+                    btnReset.textContent = 'Нажми ещё раз для подтверждения';
+                    return;
+                }
+                schedule = getDefaultSchedule();
+                saveSchedule();
+                renderLessons();
+                updateHeaderAndTimer();
+                if (activeTab === 'widget') renderWidgets();
+                modalSettings.classList.add('hidden');
+                resetConfirmStep = false;
+                btnReset.textContent = 'Сбросить расписание по умолчанию';
+                showToast('Расписание 6Б восстановлено');
+            });
+
+            /* ================================================================
+               ЗАПУСК
+               ================================================================ */
+            updateHeaderAndTimer();
+            renderDayPills();
+            renderLessons();
+
+            setInterval(() => {
+                todayIndex = getTodayIndex();
+                updateHeaderAndTimer();
+                renderLessons();
+                if (activeTab === 'widget') renderWidgets();
+            }, 15000);
+        })();
+    </script>
+</body>
+</html>
